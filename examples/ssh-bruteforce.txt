@@ -1,0 +1,12 @@
+Dec 20 03:11:10 web01 sshd[2210]: Failed password for root from 203.0.113.45 port 51012 ssh2
+Dec 20 03:11:11 web01 sshd[2211]: Failed password for root from 203.0.113.45 port 51112 ssh2
+Dec 20 03:11:12 web01 sshd[2212]: Failed password for root from 203.0.113.45 port 51212 ssh2
+Dec 20 03:11:13 web01 sshd[2213]: Failed password for root from 203.0.113.45 port 51312 ssh2
+Dec 20 03:11:14 web01 sshd[2214]: Failed password for root from 203.0.113.45 port 51412 ssh2
+Dec 20 03:11:15 web01 sshd[2215]: Failed password for root from 203.0.113.45 port 51512 ssh2
+Dec 20 03:11:16 web01 sshd[2216]: Failed password for root from 203.0.113.45 port 51612 ssh2
+Dec 20 03:11:17 web01 sshd[2217]: Failed password for root from 203.0.113.45 port 51712 ssh2
+Dec 20 03:11:18 web01 sshd[2218]: Failed password for root from 203.0.113.45 port 51812 ssh2
+Dec 20 03:11:19 web01 sshd[2219]: Failed password for root from 203.0.113.45 port 51912 ssh2
+Dec 20 03:11:21 web01 sshd[2231]: Accepted password for root from 203.0.113.45 port 52122 ssh2
+Dec 20 03:11:21 web01 sshd[2231]: pam_unix(sshd:session): session opened for user root(uid=0)

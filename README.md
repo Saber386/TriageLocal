@@ -1,0 +1,71 @@
+# TriageLocal
+
+A private SOC assistant that runs on your own laptop. Give it a security alert or log, and a local
+AI model explains what happened, how serious it is, which MITRE ATT&CK technique fits, and what to
+check next. Your logs are never sent to a cloud service.
+
+## Why
+
+Security logs contain usernames, IP addresses and internal hostnames, so pasting them into an online
+chatbot can leak sensitive data. TriageLocal uses [Qwen3.5](https://ollama.com/library/qwen3.5)
+through [Ollama](https://ollama.com), on a normal computer with no graphics card.
+
+## What makes it careful
+
+- **Quotes are checked.** Evidence that is not really in the log is removed.
+- **Techniques are checked.** The name and ID must match the official MITRE ATT&CK list.
+- **Logs are treated as untrusted.** Attackers can hide messages to the AI inside logs. The tool is
+  built to resist this, and the test set includes such cases. No defence here is perfect.
+- **It only advises.** It never blocks, deletes or changes anything.
+
+## Setup
+
+You need Python 3.9+, Docker or Podman, about 8 GB of free disk space and 8 GB of RAM (16 GB is
+better).
+
+```bash
+docker run -d --name ollama -p 127.0.0.1:11434:11434 -v ollama:/root/.ollama docker.io/ollama/ollama
+docker exec ollama ollama pull qwen3.5:4b
+```
+
+There are no Python packages to install.
+
+## Use
+
+```bash
+python3 soc_copilot.py examples/ssh-bruteforce.txt      # a file
+journalctl -u ssh -n 50 | python3 soc_copilot.py        # piped input
+python3 soc_copilot.py alert.json --json                # JSON for other tools
+python3 soc_copilot.py alert.json --model qwen3.5:9b    # a different model
+```
+
+Set `SOC_COPILOT_MODEL` to change the default model, or `OLLAMA_URL` to change the Ollama address.
+Only the first 12,000 characters of a log are analyzed, and the tool tells you when it cuts one.
+
+## Results
+
+Testing is in progress on 20 labelled sample logs, including two that try to trick the AI. Scores for
+Qwen3.5 4B and 9B will be added here when both runs finish.
+
+## Limits
+
+- It can be wrong. Treat it as a second opinion and check before acting.
+- It sees only the text you give it, not the rest of your network.
+- It is not a replacement for a SIEM or an analyst.
+
+## Tests
+
+```bash
+python3 -m unittest            # code tests, no model needed
+python3 eval/run.py qwen3.5:4b # score a model on the sample logs (slow)
+```
+
+## Roadmap
+
+- [ ] Ask questions about your own notes
+- [ ] Simple web page
+- [ ] "Analyze" button in [SOCDesk](https://github.com/Saber386/SOCDesk-)
+
+## Licence
+
+Code: MIT. MITRE ATT&CK data: see [data/NOTICE](data/NOTICE).
