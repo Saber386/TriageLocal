@@ -55,6 +55,24 @@ incidents, and it refuses to use an account with more rights. Decisions stay wit
 
 Or just talk to it, about security or anything else.
 
+## Talk to it (optional)
+
+Type `/listen`, say **"Initiate Triage"**, and ask your question out loud:
+
+```text
+Sleeping. Say "Initiate Triage" to wake me, or press Ctrl+C to type.
+
+Yes? I'm listening.
+
+you (voice)> What is SUID and why is it dangerous?
+```
+
+It answers aloud and waits for a follow-up, then goes back to sleep when you go quiet. Ctrl+C cuts an answer
+short. Prefer typing but want to hear the answers? Use `/voice`.
+
+Speech is handled on the laptop too, by Piper and Whisper. Voice is off until you ask for it, and the chat works
+without it. [Set it up](#give-it-a-voice-optional-linux-with-pipewire).
+
 ## It reads raw logs too
 
 Give it a log and it reports what happened, how serious it is, which MITRE ATT&CK technique fits and what to
@@ -168,6 +186,8 @@ API address.
   and follow-up questions the first 8,000.
 - It cannot see SOCDesk's internal notes, because Viewers cannot.
 - Conversations are not saved.
+- Voice is English only and can mishear you, so check the question it prints. I have tested it with
+  computer-generated speech, not yet with real voices.
 - It does not replace a SIEM or an analyst.
 
 ## Tests
@@ -180,6 +200,7 @@ python3 eval/run.py qwen3.5:4b # score a model on the sample logs (slow)
 ## What's next
 
 - [x] Read SOCDesk incidents from the chat
+- [x] Talk to it by voice
 - [ ] Better ATT&CK technique matching
 - [ ] "Analyze" button inside SOCDesk
 - [ ] Simple web page
