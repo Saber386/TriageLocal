@@ -53,6 +53,19 @@ then you can ask follow-up questions about it. Chat answers themselves are not c
 models stated wrong Windows event IDs with confidence, so look up IDs, CVEs and commands yourself.
 Conversations are not saved.
 
+### SOCDesk incidents (optional)
+
+The chat can read incidents from [SOCDesk](https://github.com/Saber386/SOCDesk-) but not change them. Register
+a separate account in SOCDesk, leave it as Viewer, and put it in a file called `.env` here:
+
+```ini
+SOCDESK_EMAIL=chat@example.com
+SOCDESK_PASSWORD=that account's password
+```
+
+Then use `/incidents` to list them and `/incident 12` to load one. Accounts with more rights are refused.
+Viewers cannot see internal notes, so the chat cannot either.
+
 ## Results
 
 Scores on 20 labelled sample logs (15 attacks, 5 harmless), on a laptop with no graphics card used:
