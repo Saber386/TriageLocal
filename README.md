@@ -44,8 +44,20 @@ Only the first 12,000 characters of a log are analyzed, and the tool tells you w
 
 ## Results
 
-Testing is in progress on 20 labelled sample logs, including two that try to trick the AI. Scores for
-Qwen3.5 4B and 9B will be added here when both runs finish.
+Scores on 20 labelled sample logs (15 attacks, 5 harmless), on a laptop with no graphics card used:
+
+| | Qwen3.5 4B | Qwen3.5 9B |
+| --- | --- | --- |
+| Verdict | 16/20 | 19/20 |
+| Severity | 17/20 | 19/20 |
+| ATT&CK technique | 12/20 | 13/20 |
+| Unusable answers | 2 | 0 |
+| Median time per log | 48 s | 88 s |
+| Memory for the model | about 3.4 GB | about 6.5 GB |
+
+Both models resisted the two logs that try to trick the AI, and both wrongly flagged one harmless log, a
+mistyped password. This is a small test written for this project, so treat small differences with care.
+Full answers are in [eval/](eval).
 
 ## Limits
 
