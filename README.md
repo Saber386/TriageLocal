@@ -42,6 +42,17 @@ python3 soc_triage.py alert.json --model qwen3.5:9b    # a different model
 Set `SOC_TRIAGE_MODEL` to change the default model, or `OLLAMA_URL` to change the Ollama address.
 Only the first 12,000 characters of a log are analyzed, and the tool tells you when it cuts one.
 
+## Chat
+
+```bash
+python3 chat.py
+```
+
+Ask about security or anything else. `/log FILE` or `/paste` analyzes a log with the same checks as above,
+then you can ask follow-up questions about it. Chat answers themselves are not checked. In testing, both
+models stated wrong Windows event IDs with confidence, so look up IDs, CVEs and commands yourself.
+Conversations are not saved.
+
 ## Results
 
 Scores on 20 labelled sample logs (15 attacks, 5 harmless), on a laptop with no graphics card used:
