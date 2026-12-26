@@ -55,6 +55,10 @@ Conversations are not saved.
 
 ![Chat analyzing an SSH log and answering a follow-up question](docs/screenshots/chat-log.png)
 
+It does small talk too:
+
+![Casual chat with the assistant](docs/screenshots/chat-hello.png)
+
 ### SOCDesk incidents (optional)
 
 The chat can read incidents from [SOCDesk](https://github.com/Saber386/SOCDesk-) but not change them. Register
