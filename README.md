@@ -68,6 +68,8 @@ SOCDESK_PASSWORD=that account's password
 Then use `/incidents` to list them and `/incident 12` to load one. Accounts with more rights are refused.
 Viewers cannot see internal notes, so the chat cannot either.
 
+![Chat reading a SOCDesk incident; the incident is made-up demo data](docs/screenshots/chat-incident.png)
+
 ## Results
 
 Scores on 20 labelled sample logs (15 attacks, 5 harmless), on a laptop with no graphics card used:
