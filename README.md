@@ -48,6 +48,8 @@ incidents, and it refuses to use an account with more rights. Decisions stay wit
 | `/incident 7` | Loads INC-7 so you can ask about it |
 | `/log FILE` | Analyzes a log file, then takes questions about it |
 | `/paste` | Does the same for a log you paste in |
+| `/voice` | Optional: turns reading answers aloud on or off |
+| `/listen` | Optional: talk by voice: say "Initiate Triage", then ask |
 | `/new` | Starts a fresh conversation |
 | `/bye` | Leaves |
 
@@ -117,6 +119,34 @@ SOCDESK_PASSWORD=that account's password
 ```
 
 4. Run `python3 chat.py` and type `/incidents`.
+
+### Give it a voice (optional, Linux with PipeWire)
+
+[Piper](https://github.com/OHF-Voice/piper1-gpl) reads answers aloud on your own computer. Code blocks and log
+reports are not read.
+
+```bash
+pipx install piper-tts
+mkdir -p ~/.local/share/piper && cd ~/.local/share/piper
+voice=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
+curl -fLO "$voice" -fLO "$voice.json"
+```
+
+Then type `/voice` in the chat. Ctrl+C stops it talking.
+
+To talk to it as well, add [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (about 1 GB):
+
+```bash
+mkdir -p ~/.local/share/triage-listen/whisper && cd ~/.local/share/triage-listen
+python3 -m venv venv && venv/bin/pip install faster-whisper
+cd whisper
+base=https://huggingface.co/Systran/faster-whisper-small.en/resolve/main
+for file in config.json tokenizer.json vocabulary.txt model.bin; do curl -fLO "$base/$file"; done
+```
+
+Type `/listen` and say "Initiate Triage". After an answer you can ask again without the phrase; after 8 quiet
+seconds it goes back to sleep. While `/listen` is on, nearby speech is turned into text on your computer to
+find the phrase. No audio is saved. If it mishears you, try lowering the microphone level.
 
 ### Use it in scripts
 
