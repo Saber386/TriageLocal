@@ -2,3 +2,4 @@ __pycache__/
 .venv/
 # Never commit real logs by accident
 *.log
+.env
