@@ -1,7 +1,7 @@
 # TriageLocal
 
 **My first project was [SOCDesk](https://github.com/Saber386/SOCDesk-), a place to track security incidents.
-For my second, I built an AI assistant to help me manage it.**
+For my second, I built an AI assistant to help me manage it.** (Built my second project to manage my first one) 
 
 I type `/incidents` in my terminal to see what needs attention, open one with `/incident 7`, and ask about it
 in plain English. The AI runs entirely on my laptop: no cloud, no API key, no graphics card, and no logs
