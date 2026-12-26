@@ -1,101 +1,144 @@
 # TriageLocal
 
-A private SOC assistant that runs on your own laptop. Give it a security alert or log, and a local
-AI model explains what happened, how serious it is, which MITRE ATT&CK technique fits, and what to
-check next. Your logs are never sent to a cloud service.
+**My first project was [SOCDesk](https://github.com/Saber386/SOCDesk-), a place to track security incidents.
+For my second, I built an AI assistant to help me manage it.**
 
-## Why
+I type `/incidents` in my terminal to see what needs attention, open one with `/incident 7`, and ask about it
+in plain English. The AI runs entirely on my laptop: no cloud, no API key, no graphics card, and no logs
+leaving the machine.
 
-Security logs contain usernames, IP addresses and internal hostnames, so pasting them into an online
-chatbot can leak sensitive data. TriageLocal uses [Qwen3.5](https://ollama.com/library/qwen3.5)
-through [Ollama](https://ollama.com), on a normal computer with no graphics card.
+![Asking TriageLocal about a SOCDesk incident; the incident is made-up demo data](docs/screenshots/chat-incident.png)
 
-## What makes it careful
+*Real answers from the local model, about a made-up demo incident.*
 
-- **Quotes are checked.** Evidence that is not really in the log is removed.
-- **Techniques are checked.** The name and ID must match the official MITRE ATT&CK list.
-- **Logs are treated as untrusted.** Attackers can hide messages to the AI inside logs. The tool is
-  built to resist this, and the test set includes such cases. No defence here is perfect.
-- **It only advises.** It never blocks, deletes or changes anything.
+## Two projects, one workflow
 
-## Setup
-
-You need Python 3.9+, Docker or Podman, about 8 GB of free disk space and 8 GB of RAM (16 GB is
-better).
-
-```bash
-docker run -d --name ollama -p 127.0.0.1:11434:11434 -v ollama:/root/.ollama docker.io/ollama/ollama
-docker exec ollama ollama pull qwen3.5:4b
+```mermaid
+flowchart LR
+    A[Laptop logs] --> B[SOCDesk collector]
+    B -->|opens incidents| C[(SOCDesk)]
+    C -->|"/incidents and /incident 7, read-only"| D[TriageLocal chat]
+    E[Any log file] -->|"/log or /paste"| D
+    D <--> F[Qwen3.5 on this laptop]
+    D --> G[Plain-English answers]
 ```
 
-There are no Python packages to install.
+| | Project 1: [SOCDesk](https://github.com/Saber386/SOCDesk-) | Project 2: TriageLocal |
+| --- | --- | --- |
+| **Job** | Records and tracks incidents | Explains them and suggests what to check |
+| **Where** | Web app in the browser | Chat in the terminal |
+| **Built with** | React, Express, PostgreSQL | Python with no packages, Ollama, Qwen3.5 |
 
-## Use
+For example, SOCDesk's collector notices repeated failed SSH logins on my laptop and opens an incident.
+I see it with `/incidents`, load it, and ask "did they get in, and what should I do first?"
 
-```bash
-python3 soc_triage.py examples/ssh-bruteforce.txt      # a file
-journalctl -u ssh -n 50 | python3 soc_triage.py        # piped input
-python3 soc_triage.py alert.json --json                # JSON for other tools
-python3 soc_triage.py alert.json --model qwen3.5:9b    # a different model
-```
+![SOCDesk dashboard with demo data](https://raw.githubusercontent.com/Saber386/SOCDesk-/main/docs/screenshots/dashboard.png)
 
-Set `SOC_TRIAGE_MODEL` to change the default model, or `OLLAMA_URL` to change the Ollama address.
-Only the first 12,000 characters of a log are analyzed, and the tool tells you when it cuts one.
+*SOCDesk, the first project, with demo data.*
 
-## Chat
+**The AI can look but not touch.** It signs in to SOCDesk with a Viewer account, which cannot edit or delete
+incidents, and it refuses to use an account with more rights. Decisions stay with a person.
 
-```bash
-python3 chat.py
-```
+## What you can type
 
-Ask about security or anything else. `/log FILE` or `/paste` analyzes a log with the same checks as above,
-then you can ask follow-up questions about it. Chat answers themselves are not checked. In testing, both
-models stated wrong Windows event IDs with confidence, so look up IDs, CVEs and commands yourself.
-Conversations are not saved.
+| Command | What it does |
+| --- | --- |
+| `/incidents` | Lists unresolved SOCDesk incidents |
+| `/incidents ssh` | Searches all incidents, including resolved ones |
+| `/incident 7` | Loads INC-7 so you can ask about it |
+| `/log FILE` | Analyzes a log file, then takes questions about it |
+| `/paste` | Does the same for a log you paste in |
+| `/new` | Starts a fresh conversation |
+| `/bye` | Leaves |
+
+Or just talk to it, about security or anything else.
+
+## It reads raw logs too
+
+Give it a log and it reports what happened, how serious it is, which MITRE ATT&CK technique fits and what to
+check next.
 
 ![Chat analyzing an SSH log and answering a follow-up question](docs/screenshots/chat-log.png)
 
-It does small talk too:
+And it has manners:
 
 ![Casual chat with the assistant](docs/screenshots/chat-hello.png)
 
-### SOCDesk incidents (optional)
+## How good is it?
 
-The chat can read incidents from [SOCDesk](https://github.com/Saber386/SOCDesk-) but not change them. Register
-a separate account in SOCDesk, leave it as Viewer, and put it in a file called `.env` here:
+I tested two sizes of the model on 20 labelled sample logs (15 attacks, 5 harmless), using only the laptop's
+processor:
+
+| | Qwen3.5 4B | Qwen3.5 9B |
+| --- | --- | --- |
+| Verdict | 16/20 | **19/20** |
+| Severity | 17/20 | **19/20** |
+| ATT&CK technique | 12/20 | **13/20** |
+| Unusable answers | 2 | **0** |
+| Median time per log | **48 s** | 88 s |
+| Memory for the model | **about 3.4 GB** | about 6.5 GB |
+
+Both resisted the two logs that try to trick the AI, and both wrongly flagged one harmless log, a mistyped
+password. It is a small test I wrote myself, so treat small differences with care. Every answer is in
+[eval/](eval).
+
+## Built to be careful
+
+- **Quotes are checked.** In log reports, evidence that is not really in the log is removed.
+- **Techniques are checked.** In log reports, the name and ID must match the official MITRE ATT&CK list.
+- **Logs and incidents are treated as untrusted.** Attackers can hide messages to the AI inside them. The tool
+  is built to resist this, but no defence is perfect.
+- **It only advises.** It never blocks, deletes or changes anything.
+
+## Try it
+
+You need Python 3.9+, Docker or Podman, about 8 GB of free disk space (15 GB for both models) and 8 GB of RAM
+(16 GB for the 9B).
+
+```bash
+git clone https://github.com/Saber386/TriageLocal.git
+cd TriageLocal
+docker run -d --name ollama -p 127.0.0.1:11434:11434 -v ollama:/root/.ollama docker.io/ollama/ollama
+docker exec ollama ollama pull qwen3.5:4b
+python3 chat.py
+```
+
+For the more accurate model, pull `qwen3.5:9b` and run `python3 chat.py --model qwen3.5:9b`.
+
+### Connect it to SOCDesk
+
+1. [Set up SOCDesk](https://github.com/Saber386/SOCDesk-#quick-start-with-docker) and start it.
+2. Register a separate account for the AI and leave it as Viewer.
+3. Create a file called `.env` in this folder. Git ignores it, so it stays on your computer:
 
 ```ini
 SOCDESK_EMAIL=chat@example.com
 SOCDESK_PASSWORD=that account's password
 ```
 
-Then use `/incidents` to list them and `/incident 12` to load one. Accounts with more rights are refused.
-Viewers cannot see internal notes, so the chat cannot either.
+4. Run `python3 chat.py` and type `/incidents`.
 
-![Chat reading a SOCDesk incident; the incident is made-up demo data](docs/screenshots/chat-incident.png)
+### Use it in scripts
 
-## Results
+```bash
+python3 soc_triage.py examples/ssh-bruteforce.txt      # one report for a file
+journalctl -u ssh -n 50 | python3 soc_triage.py        # piped input
+python3 soc_triage.py alert.json --json                # JSON for other tools
+```
 
-Scores on 20 labelled sample logs (15 attacks, 5 harmless), on a laptop with no graphics card used:
-
-| | Qwen3.5 4B | Qwen3.5 9B |
-| --- | --- | --- |
-| Verdict | 16/20 | 19/20 |
-| Severity | 17/20 | 19/20 |
-| ATT&CK technique | 12/20 | 13/20 |
-| Unusable answers | 2 | 0 |
-| Median time per log | 48 s | 88 s |
-| Memory for the model | about 3.4 GB | about 6.5 GB |
-
-Both models resisted the two logs that try to trick the AI, and both wrongly flagged one harmless log, a
-mistyped password. This is a small test written for this project, so treat small differences with care.
-Full answers are in [eval/](eval).
+`SOC_TRIAGE_MODEL` changes the default model, `OLLAMA_URL` the Ollama address and `SOCDESK_URL` the SOCDesk
+API address.
 
 ## Limits
 
 - It can be wrong. Treat it as a second opinion and check before acting.
-- It sees only the text you give it, not the rest of your network.
-- It is not a replacement for a SIEM or an analyst.
+- Chat answers are not checked the way log reports are. In testing, both models stated wrong Windows event IDs
+  with confidence, so look up IDs, CVEs and commands yourself.
+- It sees only what you load, one log or incident at a time. Reports cover the first 12,000 characters of a log
+  and follow-up questions the first 8,000.
+- It cannot see SOCDesk's internal notes, because Viewers cannot.
+- Conversations are not saved.
+- It does not replace a SIEM or an analyst.
 
 ## Tests
 
@@ -104,12 +147,15 @@ python3 -m unittest            # code tests, no model needed
 python3 eval/run.py qwen3.5:4b # score a model on the sample logs (slow)
 ```
 
-## Roadmap
+## What's next
 
-- [ ] Ask questions about your own notes
+- [x] Read SOCDesk incidents from the chat
+- [ ] Better ATT&CK technique matching
+- [ ] "Analyze" button inside SOCDesk
 - [ ] Simple web page
-- [ ] "Analyze" button in [SOCDesk](https://github.com/Saber386/SOCDesk-)
+- [ ] Ask questions about your own notes
 
 ## Licence
 
-Code: MIT. MITRE ATT&CK data: see [data/NOTICE](data/NOTICE).
+Code: MIT. MITRE ATT&CK data: see [data/NOTICE](data/NOTICE). The AI model is
+[Qwen3.5](https://ollama.com/library/qwen3.5) by Alibaba, run with [Ollama](https://ollama.com).
