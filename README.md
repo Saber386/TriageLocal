@@ -53,6 +53,8 @@ then you can ask follow-up questions about it. Chat answers themselves are not c
 models stated wrong Windows event IDs with confidence, so look up IDs, CVEs and commands yourself.
 Conversations are not saved.
 
+![Chat analyzing an SSH log and answering a follow-up question](docs/screenshots/chat-log.png)
+
 ### SOCDesk incidents (optional)
 
 The chat can read incidents from [SOCDesk](https://github.com/Saber386/SOCDesk-) but not change them. Register
