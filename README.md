@@ -33,13 +33,13 @@ There are no Python packages to install.
 ## Use
 
 ```bash
-python3 soc_copilot.py examples/ssh-bruteforce.txt      # a file
-journalctl -u ssh -n 50 | python3 soc_copilot.py        # piped input
-python3 soc_copilot.py alert.json --json                # JSON for other tools
-python3 soc_copilot.py alert.json --model qwen3.5:9b    # a different model
+python3 soc_triage.py examples/ssh-bruteforce.txt      # a file
+journalctl -u ssh -n 50 | python3 soc_triage.py        # piped input
+python3 soc_triage.py alert.json --json                # JSON for other tools
+python3 soc_triage.py alert.json --model qwen3.5:9b    # a different model
 ```
 
-Set `SOC_COPILOT_MODEL` to change the default model, or `OLLAMA_URL` to change the Ollama address.
+Set `SOC_TRIAGE_MODEL` to change the default model, or `OLLAMA_URL` to change the Ollama address.
 Only the first 12,000 characters of a log are analyzed, and the tool tells you when it cuts one.
 
 ## Results

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Explain a security alert or log with a local model. Nothing leaves your machine.
 
-usage: soc_copilot.py [FILE] [--model NAME] [--json]     (reads stdin without FILE)
+usage: soc_triage.py [FILE] [--model NAME] [--json]     (reads stdin without FILE)
 """
 import argparse
 import json
@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
-DEFAULT_MODEL = os.environ.get("SOC_COPILOT_MODEL", "qwen3.5:4b")
+DEFAULT_MODEL = os.environ.get("SOC_TRIAGE_MODEL", "qwen3.5:4b")
 MAX_CHARS = 12_000
 TECHNIQUES = json.loads((Path(__file__).parent / "data/techniques.json").read_text())["techniques"]
 
@@ -55,7 +55,7 @@ Answer in JSON:
 - next_steps: 2 to 4 specific checks for the analyst, one short sentence each."""
 
 
-class CopilotError(Exception):
+class TriageError(Exception):
     pass
 
 
@@ -79,9 +79,9 @@ def ask(messages, model):
         with urllib.request.urlopen(request, timeout=600) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
-        raise CopilotError(f"Ollama error {error.code}: {error.read().decode(errors='replace')[:300]}")
+        raise TriageError(f"Ollama error {error.code}: {error.read().decode(errors='replace')[:300]}")
     except OSError as error:
-        raise CopilotError(f"Cannot reach Ollama at {OLLAMA_URL}: {error}")
+        raise TriageError(f"Cannot reach Ollama at {OLLAMA_URL}: {error}")
 
 
 def find_technique(name, tid):
@@ -116,7 +116,7 @@ def check(answer, log):
 def analyze(log, model=DEFAULT_MODEL):
     log = clean(log).strip()
     if not log:
-        raise CopilotError("The log is empty.")
+        raise TriageError("The log is empty.")
     shortened = len(log) > MAX_CHARS
     log = log[:MAX_CHARS]
     marker = f"LOG-{secrets.token_hex(8)}"
@@ -127,7 +127,7 @@ def analyze(log, model=DEFAULT_MODEL):
     try:
         result = check(json.loads(reply["message"]["content"]), log)
     except (ValueError, KeyError, TypeError) as error:
-        raise CopilotError(f"The model gave an unusable answer: {error!r}")
+        raise TriageError(f"The model gave an unusable answer: {error!r}")
     if shortened:
         result["warnings"].append(f"Only the first {MAX_CHARS} characters were analyzed.")
     result["stats"] = {
@@ -162,7 +162,7 @@ def main():
         if not args.json:
             print("Analyzing locally...", file=sys.stderr)
         result = analyze(log, args.model)
-    except (CopilotError, OSError) as error:
+    except (TriageError, OSError) as error:
         sys.exit(f"error: {error}")
     print(json.dumps(result, indent=2) if args.json else render(result))
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
-from soc_copilot import DEFAULT_MODEL, CopilotError, analyze
+from soc_triage import DEFAULT_MODEL, TriageError, analyze
 
 
 def score(case, result):
@@ -26,7 +26,7 @@ def main():
         try:
             result = analyze(case["log"], model)
             marks = score(case, result)
-        except CopilotError as error:
+        except TriageError as error:
             result, marks = {"error": str(error)}, dict.fromkeys(("verdict", "severity", "technique"), False)
         rows.append({"id": case["id"], "injection": case["injection"], "marks": marks, "result": result})
         print(case["id"], marks, result.get("verdict"), result.get("severity"),

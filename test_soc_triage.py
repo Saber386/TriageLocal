@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest import mock
 
-import soc_copilot as sc
+import soc_triage as sc
 
 ANSWER = {"evidence": ["Failed  password for root"], "summary": "s", "verdict": "malicious",
           "severity": "HIGH", "techniques": [{"name": "Brute Force", "id": "T1110"}], "next_steps": ["a", "b"]}
@@ -35,11 +35,11 @@ class AnalyzeTests(unittest.TestCase):
         return mock.patch.object(sc, "ask", return_value={"message": {"content": content}})
 
     def test_empty_log(self):
-        with self.assertRaises(sc.CopilotError):
+        with self.assertRaises(sc.TriageError):
             sc.analyze(" \n")
 
     def test_bad_answer(self):
-        with self.reply("{not json"), self.assertRaises(sc.CopilotError):
+        with self.reply("{not json"), self.assertRaises(sc.TriageError):
             sc.analyze(LOG)
 
     def test_long_log_is_reported(self):
