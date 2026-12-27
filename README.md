@@ -4,7 +4,7 @@
 For my second, I built an AI assistant to help me manage it.** (Built my second project to manage my first one) 
 
 I type `/incidents` in my terminal to see what needs attention, open one with `/incident 7`, and ask about it
-in plain English. The AI runs entirely on my laptop: no cloud, no API key, no graphics card, and no logs
+in plain English. By default everything runs on my laptop: no cloud, no API key, no graphics card, and no logs
 leaving the machine.
 
 ![Asking TriageLocal about a SOCDesk incident; the incident is made-up demo data](docs/screenshots/chat-incident.png)
@@ -86,6 +86,7 @@ And it has manners:
 
 ## How good is it?
 
+This is a small regression set for spotting changes between models, not an estimate of accuracy on real alerts.
 I tested two sizes of the model on 20 labelled sample logs (15 attacks, 5 harmless), using only the laptop's
 processor:
 
@@ -99,8 +100,8 @@ processor:
 | Memory for the model | **about 3.4 GB** | about 6.5 GB |
 
 Both resisted the two logs that try to trick the AI, and both wrongly flagged one harmless log, a mistyped
-password. It is a small test I wrote myself, so treat small differences with care. Every answer is in
-[eval/](eval).
+password. I wrote the cases myself, so treat small differences with care. A technique counts as correct if its
+parent matches: T1110.001 passes for T1110. Every answer is in [eval/](eval).
 
 ## Built to be careful
 
@@ -108,6 +109,8 @@ password. It is a small test I wrote myself, so treat small differences with car
 - **Techniques are checked.** In log reports, the name and ID must match the official MITRE ATT&CK list.
 - **Logs and incidents are treated as untrusted.** Attackers can hide messages to the AI inside them. The tool
   is built to resist this, but no defence is perfect.
+- **Local by default.** If you point `OLLAMA_URL` at another computer, it receives your logs, incidents and
+  questions. If you point `SOCDESK_URL` at one, it receives the SOCDesk login and your searches, and must use HTTPS.
 - **It only advises.** It never blocks, deletes or changes anything.
 
 ## Try it
@@ -175,7 +178,8 @@ python3 soc_triage.py alert.json --json                # JSON for other tools
 ```
 
 `SOC_TRIAGE_MODEL` changes the default model, `OLLAMA_URL` the Ollama address and `SOCDESK_URL` the SOCDesk
-API address.
+API address, such as `https://socdesk.example.com/api`. Plain `http://` only works for SOCDesk on the same computer.
+An `OLLAMA_URL` on another computer is not checked, so use HTTPS there too.
 
 ## Limits
 

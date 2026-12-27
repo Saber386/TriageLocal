@@ -42,6 +42,16 @@ class AnalyzeTests(unittest.TestCase):
         with self.reply("{not json"), self.assertRaises(sc.TriageError):
             sc.analyze(LOG)
 
+    def test_malformed_reports_are_refused(self):
+        bad = [[], None, "x", {}] + [{**ANSWER, key: value} for key, value in (
+            ("verdict", "fine"), ("verdict", []), ("severity", None), ("summary", 1), ("evidence", "text"),
+            ("evidence", [1]), ("next_steps", None), ("next_steps", [{}]), ("techniques", {}),
+            ("techniques", ["T1110"]), ("techniques", [{"name": "Brute Force", "id": 1110}]))]
+        for answer in bad:
+            with self.subTest(answer), self.reply(json.dumps(answer)):
+                with self.assertRaisesRegex(sc.TriageError, "unusable answer"):
+                    sc.analyze(LOG)
+
     def test_long_log_is_reported(self):
         with self.reply(json.dumps(ANSWER)):
             result = sc.analyze(LOG + "x" * sc.MAX_CHARS)
