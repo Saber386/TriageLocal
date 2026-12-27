@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explain a security alert or log with a local model. Nothing leaves your machine.
+"""Explain a security alert or log with a local model. Logs go only to OLLAMA_URL, by default this machine.
 
 usage: soc_triage.py [FILE] [--model NAME] [--json]     (reads stdin without FILE)
 """
@@ -94,8 +94,27 @@ def find_technique(name, tid):
     return ids[0] if len(ids) == 1 else None
 
 
+def check_shape(answer):
+    """Raise ValueError unless the answer has the fields and types of SCHEMA. Models do not always obey it."""
+    if not isinstance(answer, dict):
+        raise ValueError("the report is not an object")
+    for key in ("verdict", "severity"):
+        if answer.get(key) not in SCHEMA["properties"][key]["enum"]:
+            raise ValueError(f"unknown {key}")
+    if not isinstance(answer.get("summary"), str):
+        raise ValueError("summary is not text")
+    for key in ("evidence", "next_steps"):
+        if not isinstance(answer.get(key), list) or not all(isinstance(i, str) for i in answer[key]):
+            raise ValueError(f"{key} is not a list of text")
+    techniques = answer.get("techniques")
+    if not isinstance(techniques, list) or not all(
+            isinstance(t, dict) and isinstance(t.get("name"), str) and isinstance(t.get("id"), str) for t in techniques):
+        raise ValueError("techniques is not a list of names and IDs")
+
+
 def check(answer, log):
     """Keep only what can be verified: real ATT&CK techniques and quotes that are in the log."""
+    check_shape(answer)
     warnings = []
     techniques = []
     for raw in answer["techniques"]:

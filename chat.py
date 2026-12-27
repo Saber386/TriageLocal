@@ -190,10 +190,11 @@ class Chat:
         return self.desk
 
     def list_incidents(self, search):
-        rows, total = self.socdesk().incidents(search)
-        print("\n".join(map(one_line, rows)) or "No incidents found.")
-        if total > 100:
-            print(f"! Only the newest 100 of {total} incidents were checked.")
+        rows, checked, total = self.socdesk().incidents(search)
+        print("\n".join(map(one_line, rows)) or f"No {'matching' if search else 'unresolved'} incidents found.")
+        if total > checked:
+            kind = "matching incidents" if search else "incidents (including resolved)"
+            print(f"! Showing {len(rows)}. Only the newest {checked} of {total} {kind} were checked.")
 
     def open_incident(self, number):
         text = describe(self.socdesk().incident(number))
