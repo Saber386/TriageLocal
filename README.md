@@ -1,6 +1,6 @@
 # TriageLocal
 
-**My first project was [SOCDesk](https://github.com/Saber386/SOCDesk-), a place to track security incidents.
+**My first project was [SOCDesk](https://github.com/Saber386/SOCDesk), a place to track security incidents.
 For my second, I built an AI assistant to help me manage it.** (Built my second project to manage my first one) 
 
 I type `/incidents` in my terminal to see what needs attention, open one with `/incident 7`, and ask about it
@@ -23,7 +23,7 @@ flowchart LR
     D --> G[Plain-English answers]
 ```
 
-| | Project 1: [SOCDesk](https://github.com/Saber386/SOCDesk-) | Project 2: TriageLocal |
+| | Project 1: [SOCDesk](https://github.com/Saber386/SOCDesk) | Project 2: TriageLocal |
 | --- | --- | --- |
 | **Job** | Records and tracks incidents | Explains them and suggests what to check |
 | **Where** | Web app in the browser | Chat in the terminal |
@@ -32,7 +32,7 @@ flowchart LR
 For example, SOCDesk's collector notices repeated failed SSH logins on my laptop and opens an incident.
 I see it with `/incidents`, load it, and ask "did they get in, and what should I do first?"
 
-![SOCDesk dashboard with demo data](https://raw.githubusercontent.com/Saber386/SOCDesk-/main/docs/screenshots/dashboard.png)
+![SOCDesk dashboard with demo data](https://raw.githubusercontent.com/Saber386/SOCDesk/main/docs/screenshots/dashboard.png)
 
 *SOCDesk, the first project, with demo data.*
 
@@ -130,7 +130,7 @@ For the more accurate model, pull `qwen3.5:9b` and run `python3 chat.py --model 
 
 ### Connect it to SOCDesk
 
-1. [Set up SOCDesk](https://github.com/Saber386/SOCDesk-#quick-start-with-docker) and start it.
+1. [Set up SOCDesk](https://github.com/Saber386/SOCDesk#quick-start-with-docker) and start it.
 2. Register a separate account for the AI and leave it as Viewer.
 3. Create a file called `.env` in this folder. Git ignores it, so it stays on your computer:
 
